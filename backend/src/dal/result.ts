@@ -125,6 +125,7 @@ export async function getResults(
     .find(condition, {
       projection: {
         chartData: 0,
+        wordHistory: 0,
         keySpacingStats: 0,
         keyDurationStats: 0,
         name: 0,

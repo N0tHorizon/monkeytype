@@ -11,6 +11,7 @@ import { getTags, type Tag } from "../../../queries/tags";
 import { showEditResultTagsModal } from "../../../states/edit-result-tags";
 import { showModal } from "../../../states/modals";
 import { showNoticeNotification } from "../../../states/notifications";
+import { showWordHistoryModal } from "../../../states/word-history-modal";
 import { cn } from "../../../utils/cn";
 import { formatPercentage, formatTypingSpeed } from "../../../utils/format";
 import { replaceUnderscoresWithSpaces } from "../../../utils/strings";
@@ -38,7 +39,6 @@ export function Table<M extends Mode>(props: {
   const [selectedResult, setSelectedResult] = createSignal<string | undefined>(
     undefined,
   );
-
   const columns = createMemo(() =>
     getColumns<M>({
       tags: getTags(),
@@ -46,6 +46,7 @@ export function Table<M extends Mode>(props: {
         setSelectedResult(id);
         if (id !== undefined) showModal("MiniResultChartModal");
       },
+      onWordHistorySelected: showWordHistoryModal,
     }),
   );
 
@@ -89,9 +90,11 @@ export function Table<M extends Mode>(props: {
 function getColumns<M extends Mode>({
   tags,
   onMiniResultChartSelected,
+  onWordHistorySelected,
 }: {
   tags: readonly Tag[];
   onMiniResultChartSelected(val: string): void;
+  onWordHistorySelected(val: string): void;
 }): DataTableColumnDef<NormalizedLocalResult<M>>[] {
   const defineColumn = createColumnHelper<
     DataTableFeatures,
@@ -166,6 +169,7 @@ function getColumns<M extends Mode>({
         const hasChart =
           info.row.original.chartData !== "toolong" &&
           info.row.original.testDuration <= 122;
+        const hasWordHistory = info.row.original.testDuration <= 122;
 
         return (
           <div class="flex gap-0.5">
@@ -224,6 +228,22 @@ function getColumns<M extends Mode>({
                 onClick={() => {
                   onMiniResultChartSelected(info.getValue());
                 }}
+              />
+            </span>
+            <span
+              aria-label={
+                hasWordHistory
+                  ? "View word burst history"
+                  : "Word history is not available for long tests"
+              }
+              data-balloon-pos="up"
+            >
+              <Button
+                disabled={!hasWordHistory}
+                class="p-0 text-inherit"
+                variant="text"
+                fa={{ icon: "fa-align-left", fixedWidth: true }}
+                onClick={() => onWordHistorySelected(info.getValue())}
               />
             </span>
           </div>

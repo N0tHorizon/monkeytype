@@ -37,6 +37,14 @@ export const ChartDataSchema = z.object({
 });
 export type ChartData = z.infer<typeof ChartDataSchema>;
 
+export const WordHistorySchema = z.array(
+  z.object({
+    word: z.string(),
+    burst: z.number().finite().nonnegative().nullable(),
+  }),
+);
+export type WordHistory = z.infer<typeof WordHistorySchema>;
+
 export const KeyStatsSchema = z.object({
   average: z.number().nonnegative(),
   sd: z.number().nonnegative(),
@@ -85,6 +93,7 @@ const ResultBaseSchema = z.object({
   consistency: PercentageSchema,
   keyConsistency: PercentageSchema,
   chartData: ChartDataSchema.or(z.literal("toolong")),
+  wordHistory: WordHistorySchema.optional(),
   uid: IdSchema,
 
   //required on POST but optional in the database and might be removed to save space
@@ -123,6 +132,7 @@ export const ResultMinifiedSchema = ResultSchema.omit({
   keySpacingStats: true,
   keyDurationStats: true,
   chartData: true,
+  wordHistory: true,
 });
 export type ResultMinified = z.infer<typeof ResultMinifiedSchema>;
 

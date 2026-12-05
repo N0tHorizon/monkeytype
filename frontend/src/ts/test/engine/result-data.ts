@@ -1,5 +1,8 @@
 import * as Numbers from "@monkeytype/util/numbers";
-import { CompletedEventCustomText } from "@monkeytype/schemas/results";
+import type {
+  CompletedEventCustomText,
+  WordHistory,
+} from "@monkeytype/schemas/results";
 import { getConfig } from "../../config/store";
 import { getActiveTags } from "../../queries/tags";
 import { getUserData } from "../../queries/user";
@@ -21,6 +24,8 @@ import {
   getKeypressesPerSecond,
   getKeypressSpacing,
   getResultStats,
+  getInputHistory,
+  getWordBurstHistory,
   getWpmHistory,
 } from "./events/stats";
 import { EventLog } from "./events/types";
@@ -185,6 +190,15 @@ function buildCompletedEvent(eventLog: EventLog): CompletedResult {
     burst: getBurstHistory(eventLog),
     err: getErrorCountHistory(eventLog),
   };
+  const inputHistory = getInputHistory(eventLog);
+  const wordHistory =
+    stats.testDuration <= 122
+      ? buildWordHistory(
+          eventLog.context.targetWords,
+          inputHistory,
+          getWordBurstHistory(eventLog),
+        )
+      : undefined;
 
   const currentQuote = getCurrentQuote();
   const completedEvent: CompletedResult = {
@@ -221,6 +235,7 @@ function buildCompletedEvent(eventLog: EventLog): CompletedResult {
     wpmConsistency: stats.wpmConsistency,
     keyConsistency: stats.keyConsistency,
     chartData: chartData,
+    ...(wordHistory === undefined ? {} : { wordHistory }),
 
     keySpacing: keypressSpacing,
     keyDuration: getKeypressDurations(eventLog),
@@ -232,3 +247,18 @@ function buildCompletedEvent(eventLog: EventLog): CompletedResult {
 
   return completedEvent;
 }
+
+function buildWordHistory(
+  targetWords: readonly string[],
+  inputHistory: readonly string[],
+  bursts: readonly number[],
+): WordHistory {
+  return bursts
+    .map((burst, index) => ({
+      word: targetWords[index] || inputHistory[index] || "",
+      burst: Number.isFinite(burst) ? Math.max(0, Math.round(burst)) : null,
+    }))
+    .filter((entry) => entry.word !== "");
+}
+
+export const __testing = { buildWordHistory };

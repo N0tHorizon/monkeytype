@@ -28,6 +28,7 @@ import { TheRestModal } from "./TheRestModal";
 import { ThirdPartySignUpModal } from "./ThirdPartySignUpModal";
 import { UserReportModal } from "./UserReportModal";
 import { VersionHistoryModal } from "./VersionHistoryModal";
+import { WordHistoryModal } from "./WordHistoryModal";
 
 export function Modals(): JSXElement {
   return (
@@ -59,6 +60,7 @@ export function Modals(): JSXElement {
       <ForgotPasswordModal />
       <UserReportModal />
       <EditResultTagsModal />
+      <WordHistoryModal />
       <TheRestModal />
     </>
   );

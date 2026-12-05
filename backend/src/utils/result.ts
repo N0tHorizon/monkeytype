@@ -41,6 +41,7 @@ export function buildDbResult(
     consistency: ce.consistency,
     keyConsistency: ce.keyConsistency,
     chartData: ce.chartData,
+    wordHistory: ce.wordHistory,
     language: ce.language,
     lazyMode: ce.lazyMode,
     difficulty: ce.difficulty,

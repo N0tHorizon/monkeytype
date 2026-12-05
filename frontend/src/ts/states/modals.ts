@@ -27,6 +27,7 @@ export type ModalId =
   | "PbTables"
   | "PractiseWords"
   | "MiniResultChartModal"
+  | "WordHistoryModal"
   | "Cookies"
   | "AddPresetModal"
   | "EditPresetModal"
